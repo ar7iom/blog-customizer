@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   defaultArticleState,
   fontColors,
@@ -19,11 +19,38 @@ import { Text } from 'src/ui/text';
 import styles from './ArticleParamsForm.module.scss';
 
 export const ArticleParamsForm = (): React.JSX.Element => {
+  /* Обработка кликов */
   const [isOpen, setIsOpen] = useState(false);
-
+  const asideRef = useRef<HTMLElement>(null);
+  const arrowRef = useRef<HTMLDivElement>(null);
   const handleArrowClick = (): void => {
     setIsOpen((previousIsOpen) => !previousIsOpen);
   };
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent): void => {
+      const aside = asideRef.current;
+      const target = event.target;
+
+      if (!aside || !(target instanceof Node)) return;
+
+      const clickedInsideAside = aside.contains(target);
+      const clickedOnArrow = arrowRef.current?.contains(target);
+
+      if (!clickedInsideAside && !clickedOnArrow) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('click', handleOutsideClick);
+
+    return (): void => {
+      document.removeEventListener('click', handleOutsideClick);
+    };
+  }, [isOpen]);
+
+  /* Элемсенты формы */
   const [selectedFont, setSelectedFont] = useState<OptionType>(
     defaultArticleState.fontFamilyOption
   );
@@ -33,7 +60,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   const [selectedFontColor, setSelectedFontColor] = useState<OptionType>(
     defaultArticleState.fontColor
   );
-  const [selectedBackgroundColor, setBackgroundColor] = useState<OptionType>(
+  const [selectedBackgroundColor, setSelectedBackgroundColor] = useState<OptionType>(
     defaultArticleState.backgroundColor
   );
   const [selectedContentWidth, setSelectedContentWidth] = useState<OptionType>(
@@ -42,8 +69,13 @@ export const ArticleParamsForm = (): React.JSX.Element => {
 
   return (
     <>
-      <ArrowButton isOpen={isOpen} onClick={handleArrowClick} />
-      <aside className={clsx(styles.container, isOpen && styles.container_open)}>
+      <div ref={arrowRef}>
+        <ArrowButton isOpen={isOpen} onClick={handleArrowClick} />
+      </div>
+      <aside
+        ref={asideRef}
+        className={clsx(styles.container, isOpen && styles.container_open)}
+      >
         <form className={styles.form}>
           <Text as="h2" weight={800} size={31} uppercase>
             Задайте параметры
@@ -70,7 +102,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
           <Separator />
           <Select
             selected={selectedBackgroundColor}
-            onChange={setBackgroundColor}
+            onChange={setSelectedBackgroundColor}
             options={backgroundColors}
             title="Цвет фона"
           />
