@@ -8,6 +8,7 @@ import {
   backgroundColors,
   contentWidthArr,
   type OptionType,
+  type ArticleStateType,
 } from 'src/constants/articleProps';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
@@ -19,7 +20,7 @@ import { Text } from 'src/ui/text';
 import styles from './ArticleParamsForm.module.scss';
 
 type ArticleParamsFormProps = {
-  onApply: (settings: typeof defaultArticleState) => void;
+  onApply: (settings: ArticleStateType) => void;
 };
 
 export const ArticleParamsForm = ({
