@@ -5,6 +5,7 @@ import {
   fontColors,
   fontFamilyOptions,
   fontSizeOptions,
+  backgroundColors,
   contentWidthArr,
   type OptionType,
 } from 'src/constants/articleProps';
@@ -32,6 +33,9 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   const [selectedFontColor, setSelectedFontColor] = useState<OptionType>(
     defaultArticleState.fontColor
   );
+  const [selectedBackgroundColor, setBackgroundColor] = useState<OptionType>(
+    defaultArticleState.backgroundColor
+  );
   const [selectedContentWidth, setSelectedContentWidth] = useState<OptionType>(
     defaultArticleState.contentWidth
   );
@@ -52,7 +56,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
           />
           <RadioGroup
             selected={selectedFontSize}
-            name="radio"
+            name="fontSize"
             onChange={setSelectedFontSize}
             options={fontSizeOptions}
             title="Размер шрифта"
@@ -64,6 +68,12 @@ export const ArticleParamsForm = (): React.JSX.Element => {
             title="Цвет шрифта"
           />
           <Separator />
+          <Select
+            selected={selectedBackgroundColor}
+            onChange={setBackgroundColor}
+            options={backgroundColors}
+            title="Цвет фона"
+          />
           <Select
             selected={selectedContentWidth}
             onChange={setSelectedContentWidth}
