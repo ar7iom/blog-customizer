@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type FormEvent } from 'react';
 import {
   defaultArticleState,
   fontColors,
@@ -18,11 +18,17 @@ import { Text } from 'src/ui/text';
 
 import styles from './ArticleParamsForm.module.scss';
 
-export const ArticleParamsForm = (): React.JSX.Element => {
+type ArticleParamsFormProps = {
+  onApply: (settings: typeof defaultArticleState) => void;
+};
+
+export const ArticleParamsForm = ({
+  onApply,
+}: ArticleParamsFormProps): React.JSX.Element => {
   /* Обработка кликов */
   const [isOpen, setIsOpen] = useState(false);
   const asideRef = useRef<HTMLElement>(null);
-  const arrowRef = useRef<HTMLDivElement>(null);
+  const arrowRef = useRef<HTMLDivElement>(null); // для того чтобы исключить стрелку из клика вне формы
   const handleArrowClick = (): void => {
     setIsOpen((previousIsOpen) => !previousIsOpen);
   };
@@ -43,14 +49,14 @@ export const ArticleParamsForm = (): React.JSX.Element => {
       }
     };
 
-    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('click', handleOutsideClick, { capture: true });
 
     return (): void => {
-      document.removeEventListener('click', handleOutsideClick);
+      document.removeEventListener('click', handleOutsideClick, { capture: true });
     };
   }, [isOpen]);
 
-  /* Элемсенты формы */
+  /* Элементы формы */
   const [selectedFont, setSelectedFont] = useState<OptionType>(
     defaultArticleState.fontFamilyOption
   );
@@ -66,7 +72,27 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   const [selectedContentWidth, setSelectedContentWidth] = useState<OptionType>(
     defaultArticleState.contentWidth
   );
+  /* Собираем все настройки в обработчике отправки */
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
 
+    onApply({
+      fontFamilyOption: selectedFont,
+      fontSizeOption: selectedFontSize,
+      fontColor: selectedFontColor,
+      backgroundColor: selectedBackgroundColor,
+      contentWidth: selectedContentWidth,
+    });
+  };
+  const handleReset = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    setSelectedFont(defaultArticleState.fontFamilyOption);
+    setSelectedFontSize(defaultArticleState.fontSizeOption);
+    setSelectedFontColor(defaultArticleState.fontColor);
+    setSelectedBackgroundColor(defaultArticleState.backgroundColor);
+    setSelectedContentWidth(defaultArticleState.contentWidth);
+    onApply(defaultArticleState);
+  };
   return (
     <>
       <div ref={arrowRef}>
@@ -76,7 +102,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
         ref={asideRef}
         className={clsx(styles.container, isOpen && styles.container_open)}
       >
-        <form className={styles.form}>
+        <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
           <Text as="h2" weight={800} size={31} uppercase>
             Задайте параметры
           </Text>
